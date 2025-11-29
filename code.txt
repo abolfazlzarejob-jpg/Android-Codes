@@ -1,0 +1,104 @@
+// کلاس راننده
+class Driver(
+    val name: String,
+    var carModel: String,
+    var carColor: String,
+    var rating: Double,
+    var location: Int,        // موقعیت راننده
+    var isAvailable: Boolean = true
+) {
+    fun showInfo() {
+        val status = if (isAvailable) "آزاد" else "مشغول"
+        println("راننده: $name - ماشین: $carModel ($carColor) - امتیاز: $rating - موقعیت: $location - وضعیت: $status")
+    }
+
+    fun goBusy() { isAvailable = false }
+    fun goFree() { isAvailable = true }
+    fun statusString() = if (isAvailable) "آزاد" else "مشغول"
+}
+
+// کلاس مسافر
+class Passenger(val name: String, var credit: Int, val location: Int, val distance: Int) {
+    fun showInfo() {
+        println("مسافر: $name - اعتبار: $credit تومان - موقعیت: $location - فاصله سفر: $distance کیلومتر")
+    }
+}
+
+// کلاس سفر
+class Ride(val passenger: Passenger, val driver: Driver, val pricePerKm: Int = 10000) {
+
+    val price: Int = passenger.distance * pricePerKm
+
+    init {
+        println("\nسفر جدید ساخته شد برای ${passenger.name} با راننده ${driver.name}")
+    }
+
+    fun showSummary() {
+        println("خلاصه سفر:")
+        println("مسافر: ${passenger.name}")
+        println("راننده: ${driver.name}")
+        println("فاصله: ${passenger.distance} کیلومتر")
+        println("قیمت کل سفر: $price تومان")
+    }
+
+    fun startRide() {
+        println("راننده ${driver.name} در حال حرکت به سمت مسافر...")
+        driver.goBusy()
+        driver.location = passenger.location
+        println("راننده ${driver.name} به مسافر رسید! 🚕")
+        
+        println("سفر شروع شد... 🏁")
+        driver.location += passenger.distance
+        println("راننده ${driver.name} به مقصد رسید! 🎉")
+        passenger.credit -= price
+        println("اعتبار باقی‌مانده مسافر ${passenger.name}: ${passenger.credit} تومان")
+        driver.goFree()
+        println("راننده ${driver.name} آزاد شد و در موقعیت ${driver.location} قرار دارد")
+    }
+}
+
+// پیدا کردن نزدیک‌ترین راننده آزاد
+fun findNearestDriver(passenger: Passenger, drivers: List<Driver>): Driver? {
+    val availableDrivers = drivers.filter { it.isAvailable }
+    if (availableDrivers.isEmpty()) return null
+    return availableDrivers.minByOrNull { kotlin.math.abs(it.location - passenger.location) }
+}
+
+// تابع اصلی
+fun main() {
+    // لیست راننده‌ها
+    val drivers = mutableListOf(
+        Driver("Ali", "BMW", "Black", 4.8, location = 0),
+        Driver("Reza", "Pride", "White", 4.7, location = 5),
+        Driver("Sara", "Benz", "Red", 4.9, location = 10)
+    )
+
+    // لیست مسافرها
+    val passengers = listOf(
+        Passenger("Abolfazl", 120000, location = 3, distance = 12),
+        Passenger("Hamed", 80000, location = 6, distance = 8),
+        Passenger("Ali", 50000, location = 9, distance = 5)
+    )
+
+    println("==== تمام راننده‌ها ====")
+    drivers.forEach { it.showInfo() }
+
+    println("\n==== پردازش سفرها ====")
+    for (passenger in passengers) {
+        println("\nپردازش مسافر: ${passenger.name}")
+        passenger.showInfo()
+
+        val driver = findNearestDriver(passenger, drivers)
+        if (driver == null) {
+            println("هیچ راننده آزادی موجود نیست! لطفاً صبر کنید...")
+            continue
+        }
+
+        println("راننده انتخاب شد: ${driver.name}")
+        val ride = Ride(passenger, driver)
+        ride.showSummary()
+        ride.startRide()
+    }
+
+    println("\nتمام سفرها انجام شد ✅")
+}
